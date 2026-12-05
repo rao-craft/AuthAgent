@@ -2,7 +2,9 @@
 //        app's own colours and fonts, sets its words, timings, sizes and symbols by key, and names the launch
 //        destinations it opens for; the run writes plain SwiftUI into the folder the call names (Sign In, Sign Up, the
 //        one-time code, the reset sheet, the underline field, the outlined button, the mark) with the look they read and
-//        where they open, and answers the root view's initializer and a page body that calls it.
+//        where they open, and answers the root view's initializer and a page body that calls it. With `target = web`
+//        it writes the same flow as React for a Next site, a new password after a reset code beside it, and with
+//        `backend = supabase` the server half that calls Supabase Auth (`AuthAgent+Web`).
 //  IN:   Input: the folder, the mark, the look, strings, tuning and launch lines, a prefix, the modules the app's names
 //        live in.
 //  OUT:  AuthResult: the files written, the views, the root's initializer, a page body, the destinations, the notes.
@@ -33,14 +35,21 @@ public struct AuthAgent: GraniteAgentPackage {
         public var prefix: String?
         /// Modules the mark and the look's names live in.
         public var imports: [String]?
+        /// What the flow is written for: `swiftui` (left out) or `web`, a Next site's React components.
+        public var target: String?
+        /// For the web: `supabase` also writes the server half, calling Supabase Auth from the site's own server.
+        public var backend: String?
+        /// For the web's server half: one line a name it reads, `url = AUTH_URL`, `key = AUTH_ANON_KEY`.
+        public var env: [String]?
         /// The host's folder.
         public var directory: String?
 
         public init(into: String? = nil, mark: String? = nil, look: [String]? = nil, strings: [String]? = nil,
                     tuning: [String]? = nil, launch: [String]? = nil, prefix: String? = nil, imports: [String]? = nil,
-                    directory: String? = nil) {
+                    target: String? = nil, backend: String? = nil, env: [String]? = nil, directory: String? = nil) {
             self.into = into; self.mark = mark; self.look = look; self.strings = strings; self.tuning = tuning
-            self.launch = launch; self.prefix = prefix; self.imports = imports; self.directory = directory
+            self.launch = launch; self.prefix = prefix; self.imports = imports; self.target = target
+            self.backend = backend; self.env = env; self.directory = directory
         }
     }
 
@@ -49,14 +58,20 @@ public struct AuthAgent: GraniteAgentPackage {
     public typealias Compute = Void
 
     public static let word = "auth"
+    /// Where its model may call it on its own choice: it writes files, so in the phases that make things.
+    public static let phases: [AgentPhase] = [.craft, .test]
     /// What it makes: the views a page shows, and what they read.
     public static let makes = [
         AgentMake(kind: "view", what: "the sign-in flow as reusable SwiftUI views: AuthFlow, the root a page shows with AuthFlow(signIn:signUp:verify:reset:), and the screens and parts it is built from (Sign In, Sign Up, the one-time code, the reset sheet, the underline field, the outlined button, the mark)",
                   into: ["Components/Auth/*"], never: "a page, the app's navigation, a session or an account service"),
-        AgentMake(kind: "support", what: "what the views read: AuthLook (each colour and font, the app's or the system's), AuthLaunch (the screen a -destination opens) and AuthStep",
-                  into: ["Components/Auth/*"], never: "the app's design names themselves"),
+        AgentMake(kind: "support", what: "what the views read: AuthLook (each colour and font, the app's or the system's), AuthLaunch (the screen a -destination opens) and AuthStep; on the web, the words, the types, the `?step=` table, the submit hook and the CSS module",
+                  into: ["Components/Auth/*", "components/auth/*"], never: "the app's design names themselves"),
+        AgentMake(kind: "component", what: "on the web (target web): the sign-in flow as React components for a Next site: AuthFlow, the client component a page shows, and the steps and parts it is built from (Sign In, Sign Up, the emailed code, a reset, a new password, who is signed in)",
+                  into: ["components/auth/*", "src/components/auth/*"], never: "a page, the site's navigation, or a key in any file a browser is handed"),
+        AgentMake(kind: "action", what: "on the web with backend supabase: the server half, server actions that call Supabase Auth's REST routes with the address and key read from the server's environment by name",
+                  into: ["components/auth/authActions.ts", "src/components/auth/authActions.ts"], never: "the value of the address or the key"),
     ]
-    public static let summary = "writes an app's sign-in flow as plain SwiftUI (Sign In, Sign Up, a one-time code sent by email, a reset-password sheet) in the app's own look and words, moving between its screens itself and calling the app's account service through closures."
+    public static let summary = "writes an app's sign-in flow as plain SwiftUI (Sign In, Sign Up, a one-time code sent by email, a reset-password sheet) in the app's own look and words, moving between its screens itself and calling the app's account service through closures; with target web, the same flow as React for a Next site, and with backend supabase its server half."
     public static let fields = [
         "into": "the folder for the flow, relative to the project; Components/Auth when left out",
         "mark": "the app's mark at the head of Sign In and Sign Up: the Swift that makes a view the app has (`BrandMark()`), or an SF Symbol's name (`seal.fill`); person.crop.circle when left out",
@@ -66,6 +81,9 @@ public struct AuthAgent: GraniteAgentPackage {
         "launch": "one line a `-destination` the flow opens for, `name = state`: signIn, signUp, forgot (Sign In with the reset sheet up), or code with an email (`auth.code = code \"name@example.com\"`)",
         "prefix": "a prefix for the kit's types when the app already has names that clash: `Kit` writes KitAuthFlow",
         "imports": "modules the mark and the look's names live in, when the app's own target does not declare them",
+        "target": "what the flow is written for: swiftui (left out) or web, React components for a Next site; on the web, into defaults to components/auth, mark is a picture's address or a few words, a look line maps a role to a CSS value, and tuning reads code.length and password.minimum",
+        "backend": "for the web: supabase also writes the server half, server actions that call Supabase Auth from the site's own server and keep the session in an httpOnly cookie",
+        "env": "for the web's server half: one line a name it reads from the server's environment, `url = AUTH_URL`, `key = AUTH_ANON_KEY`; SUPABASE_URL and SUPABASE_ANON_KEY when left out; never a value",
     ]
     public static let guide: String = {
         let colors = LookRoles.colors.map(\.name).joined(separator: ", ")
@@ -112,7 +130,7 @@ public struct AuthAgent: GraniteAgentPackage {
             ["mark.size = 72", "mark.turn = 60", "code.length = 4", "swap = snappy"], "launch": ["login = signIn", \
             "login.join = signUp", "login.code = code \\"reader@example.com\\"", "login.reset = forgot"]}. A line it \
             cannot read is refused with the reason, beside every other, and nothing is written: fix them and call \
-            again. Not for the app's session, its services or its navigation.
+            again. Not for the app's session, its services or its navigation. \(webGuide)
             """
     }()
 
@@ -142,6 +160,7 @@ public struct AuthAgent: GraniteAgentPackage {
 
     /// The whole call: the lines read, every file made, staged, checked and written.
     static func write(_ input: Input, note: @Sendable (String) -> Void, yield: (AuthFrame) -> Void) throws -> AuthResult {
+        if try AuthTarget.read(input.target) == .web { return try writeWeb(input, note: note, yield: yield) }
         let call = try AuthCall.read(input)
         let files = AgentFiles(directory: input.directory)
         let folder = files.resolve(call.into)

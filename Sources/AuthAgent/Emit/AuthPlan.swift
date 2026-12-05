@@ -14,6 +14,10 @@ struct AuthPart: Sendable, Equatable {
         case view
         /// What the views read: the look, where the flow opens, which screen is up.
         case support
+        /// A React component a page shows (`AuthFlow`) or one it is built from: the web's view.
+        case component
+        /// The web's server half: actions that call the sign-in service from the site's own server.
+        case action
     }
 
     enum Source: Sendable, Equatable {

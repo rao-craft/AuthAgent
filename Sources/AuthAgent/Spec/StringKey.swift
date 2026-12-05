@@ -68,15 +68,15 @@ enum StringKeys {
     ]
 
     /// The key a strings line names, in any case.
-    static func named(_ word: String) -> StringKey? {
+    static func named(_ word: String, in keys: [StringKey] = all) -> StringKey? {
         let lower = word.lowercased()
-        return all.first { $0.key.lowercased() == lower }
+        return keys.first { $0.key.lowercased() == lower }
     }
 
     /// The keys of the screen `key` would be on, for a refusal.
-    static func neighbours(of key: String) -> [String] {
+    static func neighbours(of key: String, in keys: [StringKey] = all) -> [String] {
         let head = (key.split(separator: ".").first.map(String.init) ?? key).lowercased()
-        let same = all.filter { ($0.key.split(separator: ".").first.map(String.init) ?? $0.key).lowercased() == head }
-        return (same.isEmpty ? all : same).map(\.key)
+        let same = keys.filter { ($0.key.split(separator: ".").first.map(String.init) ?? $0.key).lowercased() == head }
+        return (same.isEmpty ? keys : same).map(\.key)
     }
 }

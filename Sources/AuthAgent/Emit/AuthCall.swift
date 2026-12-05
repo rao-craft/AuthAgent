@@ -95,6 +95,12 @@ struct AuthCall: Sendable {
                 imports.append(module)
             }
         }
+        if !(input.backend ?? "").trimmingCharacters(in: .whitespaces).isEmpty {
+            problems.append("backend `\(input.backend ?? "")`: the server half is the web flow's; add `\"target\": \"web\"`")
+        }
+        if !(input.env ?? []).filter({ !$0.trimmingCharacters(in: .whitespaces).isEmpty }).isEmpty {
+            problems.append("env: names the web flow's server half reads; add `\"target\": \"web\"` and `\"backend\": \"supabase\"`")
+        }
         let into = (input.into ?? "").trimmingCharacters(in: .whitespaces)
         guard problems.isEmpty else { throw .problems(problems) }
         return AuthCall(mark: mark, look: look, words: words, tuning: tuning, launch: launch, prefix: prefix, imports: imports,

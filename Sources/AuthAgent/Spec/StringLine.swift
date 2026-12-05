@@ -15,13 +15,14 @@ struct StringAssignment: Sendable, Equatable {
 }
 
 enum StringLine {
-    static func parse(_ line: String) throws(LineRefusal) -> StringAssignment {
+    /// `keys`: the keys a line may set; the SwiftUI flow's unless the call is the web's.
+    static func parse(_ line: String, keys: [StringKey] = StringKeys.all) throws(LineRefusal) -> StringAssignment {
         let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let parsed = KeyLine.split(text) else {
             throw LineRefusal(field: "strings", line: line, reason: "a strings line is `key = \"words\"`, like `signIn.title = \"Welcome back\"`")
         }
-        guard let key = StringKeys.named(parsed.key) else {
-            throw LineRefusal(field: "strings", line: line, reason: "`\(parsed.key)` is not a key; the keys are " + StringKeys.neighbours(of: parsed.key).joined(separator: ", "))
+        guard let key = StringKeys.named(parsed.key, in: keys) else {
+            throw LineRefusal(field: "strings", line: line, reason: "`\(parsed.key)` is not a key; the keys are " + StringKeys.neighbours(of: parsed.key, in: keys).joined(separator: ", "))
         }
         guard let words = KeyLine.unquote(parsed.value) else {
             throw LineRefusal(field: "strings", line: line, reason: "the words are not closed: one pair of quotes around them, `\(key.key) = \"\(key.english.isEmpty ? "…" : key.english)\"`, with `\\\"` for a quote inside")

@@ -22,13 +22,17 @@ final class AuthAgentTests: XCTestCase {
             .init(name: "launch", schema: .array(.string), required: false),
             .init(name: "prefix", schema: .string, required: false),
             .init(name: "imports", schema: .array(.string), required: false),
+            .init(name: "target", schema: .string, required: false),
+            .init(name: "backend", schema: .string, required: false),
+            .init(name: "env", schema: .array(.string), required: false),
             .init(name: "directory", schema: .string, required: false),
         ]))
         XCTAssertTrue(auth.takesDirectory)
-        XCTAssertEqual(Set(auth.fields.keys), ["into", "mark", "look", "strings", "tuning", "launch", "prefix", "imports"],
+        XCTAssertEqual(Set(auth.fields.keys), ["into", "mark", "look", "strings", "tuning", "launch", "prefix", "imports", "target", "backend", "env"],
                        "a note beside every field the model sees")
         XCTAssertEqual(auth.lanes, 2)
-        XCTAssertEqual(AuthAgent.makes.map(\.kind), ["view", "support"])
+        XCTAssertEqual(AuthAgent.makes.map(\.kind), ["view", "support", "component", "action"])
+        XCTAssertEqual(AuthAgent.phases, [.craft, .test], "it writes files, so it is offered where things are made")
     }
 
     func testTheGuideNamesEveryRoleKeyAndState() {
@@ -41,10 +45,16 @@ final class AuthAgentTests: XCTestCase {
         for role in LookRoles.all { XCTAssertTrue(guide.contains(role.name), "the guide names the role \(role.name)") }
         for key in StringKeys.all { XCTAssertTrue(guide.contains(key.key + " ("), "the guide names the key \(key.key)") }
         for key in TuningKeys.all { XCTAssertTrue(guide.contains("\(key.key) \(key.fallback)"), "the guide names \(key.key) with its default") }
-        // Two example calls: the least, and an app in its own look.
-        XCTAssertEqual(guide.components(separatedBy: "{\"").count - 1, 2, "two example calls")
-        for example in guide.matches(#"\{"mark".*?\]\}"#) {
+        // Three example calls: the least, an app in its own look, and a website with its server half.
+        XCTAssertEqual(guide.components(separatedBy: "{\"").count - 1, 3, "three example calls")
+        for example in guide.matches(#"\{"mark".*?\]\}"#) + guide.matches(#"\{"target".*?\]\}"#) {
             XCTAssertNoThrow(try JSONSerialization.jsonObject(with: Data(example.utf8)), "an example is JSON a host can send: \(example)")
+        }
+        // The web's roles and words are in the guide too.
+        for role in WebLookRoles.all { XCTAssertTrue(guide.contains(role.name), "the guide names the web role \(role.name)") }
+        for key in WebStringKeys.extra { XCTAssertTrue(guide.contains(key.key), "the guide names the web key \(key.key)") }
+        for word in ["\"target\": \"web\"", "\"backend\": \"supabase\"", "app/sign-in/page.tsx", "code.length", "password.minimum"] {
+            XCTAssertTrue(guide.contains(word), "the guide says \(word)")
         }
         XCTAssertFalse(guide.contains("Seer"), "no Seer names to copy")
     }
