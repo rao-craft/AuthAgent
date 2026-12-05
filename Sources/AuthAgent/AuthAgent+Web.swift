@@ -123,10 +123,12 @@ extension AuthAgent {
         """
     }
 
-    /// `target` as a path from `base`, both folders: `../../components/auth`.
+    /// `target` as a path from `base`, both folders: `../../components/auth`. Only `..` is resolved: a standardized URL
+    /// drops `/private` from a folder that exists and keeps it on one that does not yet (the page's), and the two
+    /// would no longer share their head.
     static func relativePath(from base: URL, to target: URL) -> String {
-        let from = base.standardizedFileURL.pathComponents.filter { $0 != "/" }
-        let to = target.standardizedFileURL.pathComponents.filter { $0 != "/" }
+        let from = AgentFiles.resolvingParents(base.path).split(separator: "/").map(String.init)
+        let to = AgentFiles.resolvingParents(target.path).split(separator: "/").map(String.init)
         var shared = 0
         while shared < from.count, shared < to.count, from[shared] == to[shared] { shared += 1 }
         let up = Array(repeating: "..", count: from.count - shared)

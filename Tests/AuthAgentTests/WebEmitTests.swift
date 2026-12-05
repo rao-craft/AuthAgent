@@ -151,6 +151,12 @@ final class WebEmitTests: XCTestCase {
         XCTAssertEqual(AuthAgent.pageFolder(source), "src/app/sign-in")
         XCTAssertEqual(AuthAgent.relativePath(from: URL(fileURLWithPath: "/s/app/sign-in"), to: URL(fileURLWithPath: "/s/lib/auth")), "../../lib/auth")
         XCTAssertEqual(AuthAgent.relativePath(from: URL(fileURLWithPath: "/s/app"), to: URL(fileURLWithPath: "/s/app/auth")), "./auth")
+        // Under /private/tmp, with the flow's folder there and the page's not yet: both keep the head the host gave.
+        let tmp = URL(fileURLWithPath: "/private/tmp/auth-\(UUID().uuidString.prefix(8))", isDirectory: true)
+        try FileManager.default.createDirectory(at: tmp.appendingPathComponent("components/auth"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmp) }
+        XCTAssertEqual(AuthAgent.relativePath(from: tmp.appendingPathComponent("app/sign-in"), to: tmp.appendingPathComponent("components/auth")),
+                       "../../components/auth")
     }
 
     func testALandingThatFailsHalfWayPutsEveryFileBack() throws {
