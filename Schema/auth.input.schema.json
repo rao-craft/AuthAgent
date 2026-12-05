@@ -1,12 +1,18 @@
 {
   "$id" : "https://github.com/rao-craft/AuthAgent/blob/main/Schema/auth.input.schema.json",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
-  "additionalProperties" : false,
   "description" : "Every field a call to auth may give; `directory` is Craft's, never the model's.",
   "properties" : {
-    "directory" : {
-      "description" : "the project folder, filled by Craft",
+    "backend" : {
+      "description" : "for the web: supabase also writes the server half, server actions that call Supabase Auth from the site's own server and keep the session in an httpOnly cookie",
       "type" : "string"
+    },
+    "env" : {
+      "description" : "for the web's server half: one line a name it reads from the server's environment, `url = AUTH_URL`, `key = AUTH_ANON_KEY`; SUPABASE_URL and SUPABASE_ANON_KEY when left out; never a value",
+      "items" : {
+        "type" : "string"
+      },
+      "type" : "array"
     },
     "imports" : {
       "description" : "modules the mark and the look's names live in, when the app's own target does not declare them",
@@ -48,6 +54,10 @@
       },
       "type" : "array"
     },
+    "target" : {
+      "description" : "what the flow is written for: swiftui (left out) or web, React components for a Next site; on the web, into defaults to components/auth, mark is a picture's address or a few words, a look line maps a role to a CSS value, and tuning reads code.length and password.minimum",
+      "type" : "string"
+    },
     "tuning" : {
       "description" : "one line a timing, size or symbol, `key = value`: `swap = spring 0.38 0.88`, `mark.turn = 42`, `forgot.detents = medium large`; a key left out keeps its default",
       "items" : {
@@ -56,6 +66,9 @@
       "type" : "array"
     }
   },
-  "title" : "What auth takes",
+  "required" : [
+
+  ],
+  "title" : "What auth takes (craft-agent/1)",
   "type" : "object"
 }
