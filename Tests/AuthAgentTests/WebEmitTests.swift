@@ -77,6 +77,8 @@ final class WebEmitTests: XCTestCase {
         let plain = try XCTUnwrap(WebFixture.emitted(Self.web, root: WebFixture.site())["auth.module.css"])
         XCTAssertFalse(plain.contains("font-family"), "a face left out is not declared, so the site's heading and body rules reach the flow")
         XCTAssertTrue(plain.contains("color: rgb(var(--accent-text, var(--accent)));"), "the house accent where the site has one")
+        XCTAssertTrue(plain.contains("color: rgb(var(--ink) / var(--ink-muted, 0.78));"), "muted words read the site's ink itself")
+        XCTAssertFalse(plain.contains("currentColor 72%"), "never a share of a colour the site may already have softened")
         var input = Self.web
         input.look = ["accent = var(--brand)", "titleFace = \"Lora\", Georgia, serif"]
         let mapped = try XCTUnwrap(WebFixture.emitted(input, root: WebFixture.site())["auth.module.css"])

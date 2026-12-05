@@ -38,7 +38,7 @@ enum WebLookRoles {
               [(".flow", "background: {}")]),
         .init("ink", "The flow's text: titles, fields and buttons; the page's own colour when left out.",
               [(".flow", "color: {}")]),
-        .init("muted", "Subtitles, field labels, the code's caption and the footer's question; the ink at 72% when left out.",
+        .init("muted", "Subtitles, field labels, the code's caption and the footer's question; the site's --ink at its --ink-muted (0.78) where it has one, else the page's own colour.",
               [(".subtitle, .label, .hint, .footer", "color: {}")]),
         .init("accent", "The links (\"Forgot password?\", the footer's link) and a field's line while it is focused; the site's --accent-text or --accent where it has one.",
               [(".link, .footerLink", "color: {}"), (".input:focus-visible", "border-bottom-color: {}; box-shadow: 0 1px 0 0 {}")]),

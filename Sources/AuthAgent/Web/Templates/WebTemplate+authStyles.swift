@@ -3,9 +3,10 @@ import Foundation
 extension WebTemplate {
     /// The module's own rules; the roles a call maps follow them (`WebLookEmitter`).
     static let authStyles = #"""
-/* The sign-in flow's look. Every colour and face is the site's own: its tokens where it has them (--accent,
-   --accent-text, --leaf), the page's colour and type around the flow otherwise. A role the call mapped is set after
-   these rules, at the end of the file. */
+/* The sign-in flow's look. Every colour and face is the site's own: its tokens where it has them (--ink, --ink-muted,
+   --accent, --accent-text, --leaf), the page's colour and type around the flow otherwise. Muted words read the site's
+   ink itself, never a share of the colour around them, which a site may already have softened. A role the call
+   mapped is set after these rules, at the end of the file. */
 
 .page {
   display: grid;
@@ -62,7 +63,7 @@ extension WebTemplate {
   margin: -0.5rem 0 0.5rem;
   text-align: center;
   text-wrap: pretty;
-  color: color-mix(in srgb, currentColor 72%, transparent);
+  color: rgb(var(--ink) / var(--ink-muted, 0.78));
 }
 
 .email {
@@ -79,7 +80,7 @@ extension WebTemplate {
 .label {
   font-size: 0.85rem;
   letter-spacing: 0.02em;
-  color: color-mix(in srgb, currentColor 72%, transparent);
+  color: rgb(var(--ink) / var(--ink-muted, 0.78));
 }
 
 .input {
@@ -108,7 +109,7 @@ extension WebTemplate {
 .hint {
   margin: -0.4rem 0 0;
   font-size: 0.85rem;
-  color: color-mix(in srgb, currentColor 72%, transparent);
+  color: rgb(var(--ink) / var(--ink-muted, 0.78));
 }
 
 .error {
@@ -212,7 +213,7 @@ extension WebTemplate {
   margin: 0.5rem 0 0;
   text-align: center;
   font-size: 0.92rem;
-  color: color-mix(in srgb, currentColor 72%, transparent);
+  color: rgb(var(--ink) / var(--ink-muted, 0.78));
 }
 
 .footerLink {

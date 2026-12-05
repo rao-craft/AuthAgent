@@ -213,7 +213,7 @@ comments or line breaks. A role left out keeps what the site already says.
 |---|---|---|
 | `paper` | behind the flow's card | the site's `--leaf`, else the page itself |
 | `ink` | the flow's text: titles, fields and buttons | the page's own colour |
-| `muted` | subtitles, field labels, the code's caption, the footer's question | the ink at 72% |
+| `muted` | subtitles, field labels, the code's caption, the footer's question | the site's `--ink` at its `--ink-muted` (0.78), else the page's own colour |
 | `accent` | the links and a focused field's line | the site's `--accent-text` or `--accent`, else the ink |
 | `danger` | what went wrong, and a wrong field's line | a red mixed with the ink |
 | `line` | a field's line and the card's edge | the ink at 30% and 14% |
