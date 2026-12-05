@@ -17,7 +17,7 @@ WEB_BUILD=1 WEB_MODULES=/abs/node_modules swift test --filter WebBuildTests
 `WEB_MODULES` names a `node_modules` holding next 16.3.6, react 19.2.8, typescript 5.9.3 and their types; without it
 the tests that need TypeScript or Next are skipped and say so. Node must be on the PATH. Nothing is installed.
 
-- **`AuthAgentTests`** covers the call as a host makes it:
+- **`AuthAgentTests`** covers the call as a host makes it (`Docs/Reference.md` holds every line, role and word it reads):
   - the record and the schema;
   - the guide, which names every role, key and state;
   - a call through Granite's roster that writes and names every file;

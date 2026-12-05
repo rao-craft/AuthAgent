@@ -61,6 +61,17 @@ With an `AgentRefusal`: a kind and reasons, each with its fix. `input` and `call
 
 Each change that makes this agent more precise, dated, with what measured it (`TESTING.md`). Newest first.
 
+### 2026-12-06 · the web: a Next site's sign-in flow, its server half, and files that land as one
+
+`"target": "web"` writes the flow as React components for a Next site, with a step the SwiftUI flow has no need of: a
+new password, asked for after a reset code. `"backend": "supabase"` also writes its server half, reading the service's
+address and key by the names `env` gives. Every TypeScript file is parsed by the project's own TypeScript before
+anything lands, and a call's files land as one for both targets: a move that fails puts back every file already moved.
+It says it is available in `craft` and `test`. The reference of every line, role and word moved to `Docs/Reference.md`.
+
+Measured: 14 web tests with `WEB_MODULES`, among them every combination parsed by TypeScript 5.9.3; `WEB_BUILD=1`
+built a site with the flow by Next 16.3.6 and served `/sign-in` (5.8 s); `AUTH_BUILD=1` unchanged (21 s).
+
 ### 2026-11-15 · the flow hides its host's bar; the code screen's two lines never truncate
 
 The r6a floor showed AuthFlow as the body of a gate page inside a NavigationStack titled "Sign In". A large "Sign In"
