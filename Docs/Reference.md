@@ -3,7 +3,7 @@
 Every line `auth` reads and every word and role it knows. `Schema/Auth.md` is the agent's copy of the standard;
 this page is the detail behind its fields.
 
-# Line syntax
+## Line syntax
 
 Each line is one assignment: `key = value`. Blank lines are skipped. A key is matched in any case.
 
@@ -37,7 +37,7 @@ Each line is one assignment: `key = value`. Blank lines are skipped. A key is ma
 - **`prefix`**: an UpperCamelCase prefix for the kit's types. It renames the kit's names only.
 - **`imports`**: module names. They are imported where the app's names are: the mark's file and the look's file.
 
-# Look roles
+## Look roles
 
 | Role | Kind | What it paints | When no line maps it |
 | --- | --- | --- | --- |
@@ -72,7 +72,7 @@ Each line is one assignment: `key = value`. Blank lines are skipped. A key is ma
 | `instruction` | font | The reset sheet's instruction. | `.body` |
 | `sheetMessage` | font | What went wrong in the reset sheet. | `.footnote` |
 
-# Strings
+## Strings
 
 | Key | Default | Where it shows |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Each line is one assignment: `key = value`. Blank lines are skipped. A key is ma
 | `forgot.sent` | “Check your email for a reset link.” | Said in the sheet once the reset is sent, when the flow has no code screen to go to. |
 | `forgot.close` | “Close” | What VoiceOver says for the sheet's close button. |
 
-# Tuning
+## Tuning
 
 | Key | Default | What it sets |
 | --- | --- | --- |
