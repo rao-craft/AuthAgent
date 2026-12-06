@@ -81,6 +81,7 @@ the tests that need TypeScript or Next are skipped and say so. Node must be on t
 | `swift test` | 45 tests, 0 failures; five skipped without their gates (the two builds, and three that need TypeScript) |
 | `WEB_MODULES=… swift test --filter WebEmitTests` | 14 tests passed in 4.5 s |
 | `WEB_BUILD=1 WEB_MODULES=… swift test --filter WebBuildTests` | passed in 5.8 s: built by Next 16.3.6, `/sign-in` served |
+| The installed runner, called over the wire in a house-style Next site with `backend = supabase`, its page written from the answer | driven in headless Chrome against a stand-in Supabase Auth service: a wrong password said under the fields and the right one signed in; a new account confirmed by its emailed code; a reset by code and a new password, which then signed in; no key in any script the browser is handed; nothing overflowing at 390 or 1440 px. The first drive found muted words at 4.09:1 on a site whose body ink is already softened (fixed: they read the site's ink at its `--ink-muted`), and an import path that climbed to the root under `/private/tmp` (fixed: only `..` is resolved); the second passed every rule |
 
 ## Conformance on Seer
 
